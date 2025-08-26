@@ -37,7 +37,7 @@ module FCA
 
 generate
     if(SKY130) begin : G_SKY
-        sky130_fd_sc_hd__fa_1 fa (.VPWR(1'b1), .VGND(1'b0), .VPB(1'b1), .VNB(1'b0), .A(A), .B(B), .CIN(C_IN), .SUM(SUM), .COUT(C_OUT));
+        sky130_fd_sc_hd__fa_1 fa (/*.VPWR(1'b1), .VGND(1'b0), .VPB(1'b1), .VNB(1'b0), */.A(A), .B(B), .CIN(C_IN), .SUM(SUM), .COUT(C_OUT));
     end else begin : G_RTL
         /* Stage 1 */
         wire a_xor_b;

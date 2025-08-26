@@ -36,7 +36,7 @@ module HCA #(
 generate
     if(C==0) begin : G_0C
         if(SKY130) begin : G_SKY
-            sky130_fd_sc_hd__ha_1 ha (.VPWR(1'b1), .VGND(1'b0), .VPB(1'b1), .VNB(1'b0), .A(A), .B(B), .SUM(SUM), .COUT(C_OUT));
+            sky130_fd_sc_hd__ha_1 ha (/*.VPWR(1'b1), .VGND(1'b0), .VPB(1'b1), .VNB(1'b0), */.A(A), .B(B), .SUM(SUM), .COUT(C_OUT));
         end else begin : G_RTL
             assign SUM   = A ^ B;
             assign C_OUT = A & B;
