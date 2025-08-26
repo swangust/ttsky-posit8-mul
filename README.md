@@ -1,41 +1,41 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
 
-# Tiny Tapeout Verilog Project Template
 
-- [Read the documentation for project](docs/info.md)
+<!---
 
-## What is Tiny Tapeout?
+This file is used to generate your project datasheet. Please fill in the information below and delete any unused
+sections.
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+You can also include images in this folder and reference them in the markdown. Each image must be less than
+512 kb in size, and the combined size of all images must be less than 1 MB.
+-->
+# Posit <8,0> Addition
+  
+## How it works
 
-To learn more and get started, visit https://tinytapeout.com.
+This project is a fully combinatorial <8,0> Posit multiplication circuit. Posits are a format for representing fractional numbers similar to floats. More information about the posit format can be found [here](https://posithub.org/docs/BeatingFloatingPoint.pdf). The <8,0> means, 8 bits wide with _es_=0. The circuit functions by breaking down the multiplication operation into the following stages. First, it decodes the posit inputs into [fixed point](https://en.wikipedia.org/wiki/Fixed-point_arithmetic) numbers and a scaling factor. Then it aligns the two fixed point numbers based on their relative scales. Following this it re-scales and rounds their product. Finally it re-encodes the fixed point number back into the posit format.  
 
-## Set up your Verilog project
+## Optimizations 
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+In this project I focused on reducing the critical path of the calculation. This was done through the following optimizations:
+TODO
+<!-- 1) For large multi-bit multiplications implementing [SQRT CSA](https://en.wikipedia.org/wiki/Carry-select_adder). 
+2) For multiplication of constants using "+" in the code. This is because in synthesis constants are optimized down.x
+3) When possible calling the skywater [ha](https://sky130-unofficial.readthedocs.io/en/latest/contents/libraries/sky130_fd_sc_hd/cells/ha/README.html) and [fa](https://sky130-unofficial.readthedocs.io/en/latest/contents/libraries/sky130_fd_sc_hd/cells/fa/README.html) directly in the RTL.  
+4) For cases where it there were branching multiplication paths, multiple parallel multiplication circuits were generated with their outputs muxed. 
+5) When possible reducing multiplication operations to as few bits as possible.
+6) Focusing only on the <8,0> posit. In the case that _es_ was variable, parts of the circuit would be require more logic, and there would need to be one more stage to handle the posit's exponent.
+ -->
 
-The GitHub action will automatically build the ASIC files using [OpenLane](https://www.zerotoasiccourse.com/terminology/openlane/).
+Things I would be interested in optimizing in the future:
+1) Updating the logic such that there is no need to convert using two's compliment on the input and the output. 
+2) Selecting gate sizing (or number of gate fingers) based off of the logical effort, fanout, and electrical effort.
+3) Investigating adding inverters in the case it will make the path's delay any better.
+4) Hand routing portions of the chip to reach higher density.
+5) Converting a RCA subtraction near the start of the logic into a SQRT CSA.
 
-## Enable GitHub actions to build the results page
 
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
+## How to test
 
-## Resources
+Prefabrication this project was tested by using software <8,0>posit multiplication to generate a table of correct outputs for all possible inputs. Then the project was simulated using the same inputs and it's output was compared against the correct output. A user can replicate this by following the readme instructions in the [test/README.md](test/README.md).
 
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
-
-## What next?
-
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
+Postfabrication to test this project the user needs to do the following. First the user needs to supply the ui[7:0] with input posit A and supply uio[7:0] with input posit B. Following this the resulting sum of A+B should be output on uo[7:0]. I intend to test the tt-chip with a micro-controller connected to the tt-chip on a PCB designed by my coworker. Another possible way to supply inputs to the pins could be a DIP switch. 
