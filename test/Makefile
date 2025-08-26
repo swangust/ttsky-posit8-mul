@@ -5,13 +5,14 @@
 SIM ?= icarus
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../src
-PROJECT_SOURCES = project.v
+PROJECT_SOURCES = project.v ADD.sv decode_posit8.sv FCA.sv HCA.sv posit8_mul.sv RCA.sv rescale.sv round.sv scale_and_mul.sv SQRTCSA.sv SUB.sv DADDA_MUL6.sv
 
 ifneq ($(GATES),yes)
 
 # RTL simulation:
-SIM_BUILD				= sim_build/rtl
+SIM_BUILD		 = sim_build/rtl
 VERILOG_SOURCES += $(addprefix $(SRC_DIR)/,$(PROJECT_SOURCES))
+COMPILE_ARGS    += -DNO_GATES
 
 else
 
